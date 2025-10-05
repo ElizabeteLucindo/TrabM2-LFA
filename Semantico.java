@@ -14,7 +14,6 @@ public class Semantico implements Constants {
 
             case 1: // captura nome da variável (atribuicao)
                 variavelAtual = token.getLexeme().toLowerCase();
-                System.out.println(">>> Variável a atribuir: " + variavelAtual);
                 break;
 
             case 2: // imprimir
@@ -22,8 +21,9 @@ public class Semantico implements Constants {
                 if (pilhaNumeros.isEmpty())
                     throw new SemanticError("Nada para imprimir.", token.getPosition());
                 int resultado = pilhaNumeros.pop();
-                System.out.println("Saída (bin): " + Integer.toBinaryString(resultado));
-                pilhaNumeros.clear(); // limpa após imprimir
+                System.out.println("\nSaída (bin): " + Integer.toBinaryString(resultado));
+                System.out.println("Saída (dec): " + resultado);
+                pilhaNumeros.clear(); 
                 break;
 
             case 4: empilharOperador('+'); break;
@@ -38,7 +38,6 @@ public class Semantico implements Constants {
                     throw new SemanticError("Token não é um número binário: " + lexema, token.getPosition());
                 int valor = Integer.parseInt(lexema, 2);
                 pilhaNumeros.push(valor);
-                System.out.println(">>> Empilhando número: " + valor + " (bin: " + lexema + ")");
                 break;
 
             case 10: // uso de variável em expressão
@@ -46,7 +45,6 @@ public class Semantico implements Constants {
                 if (!variaveis.containsKey(var))
                     throw new SemanticError("Variável não declarada: " + var, token.getPosition());
                 pilhaNumeros.push(variaveis.get(var));
-                System.out.println(">>> Valor da variável '" + var + "': " + variaveis.get(var));
                 break;
 
             case 11: // log (unário)
@@ -64,7 +62,7 @@ public class Semantico implements Constants {
                 int val = pilhaNumeros.pop();
                 pilhaNumeros.clear();
                 variaveis.put(variavelAtual, val);
-                System.out.println(">>> Variável '" + variavelAtual + "' recebeu: " + val + " (bin: " + Integer.toBinaryString(val) + ")");
+                //System.out.println("Saída (dec): " + val);
                 break;
 
             case 14: // fecha parêntese
@@ -73,7 +71,7 @@ public class Semantico implements Constants {
                 }
                 if (pilhaOperador.isEmpty())
                     throw new SemanticError("Parêntese sem par correspondente", token.getPosition());
-                pilhaOperador.pop(); // remove '('
+                pilhaOperador.pop(); 
                 break;
 
             default:
@@ -85,7 +83,7 @@ public class Semantico implements Constants {
         while (!pilhaOperador.isEmpty() &&
                (precedencia(pilhaOperador.peek()) > precedencia(novoOperador)
                 || (precedencia(pilhaOperador.peek()) == precedencia(novoOperador) && novoOperador != '^'))) {
-            if (pilhaOperador.peek() == '(') break; // não ultrapassa parêntese
+            if (pilhaOperador.peek() == '(') break; 
             aplicarOperador();
         }
         pilhaOperador.push(novoOperador);
@@ -96,7 +94,7 @@ public class Semantico implements Constants {
             case '+': case '-': return 1;
             case '*': case '/': return 2;
             case '^': return 3;
-            case 'L': return 4; // log (unário) com maior precedência
+            case 'L': return 4; 
             default: return 0;
         }
     }
@@ -106,7 +104,7 @@ public class Semantico implements Constants {
 
         char op = pilhaOperador.pop();
 
-        if (op == '(') return; // apenas marcador de agrupamento
+        if (op == '(') return; 
 
         if (op == 'L') {
             if (pilhaNumeros.isEmpty())
@@ -148,6 +146,6 @@ public class Semantico implements Constants {
         }
 
         pilhaNumeros.push(resultado);
-        System.out.println(">>> Resultado de operação '" + op + "': " + resultado);
+        System.out.println("Resultado de operação '" + op + "': " + resultado);
     }
 }

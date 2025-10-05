@@ -1,2 +1,4 @@
 a = (1+1)*11;
-imprimir(a);
+b = 10;
+c = a+b/10;
+imprimir(c);
